@@ -114,7 +114,7 @@ Rcpp::List FitMNRCpp(
   std::vector<int> p(k);
   for (int i = 0; i < k; i++) {
     p[i] = static_cast<int>(x[i].n_cols);
-    if (x[i].n_rows != n) {
+    if (x[i].n_rows != static_cast<arma::uword>(n)) {
       Rcpp::stop("Each design matrix must have nrow equal to nrow(y).");
     }
   }

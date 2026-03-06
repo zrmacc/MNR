@@ -20,6 +20,7 @@ README.html
 *.so
 *.dll
 .Rcheck/
+src/symbols.rds
 
 # Optional: omit from version control
 # inst/doc
