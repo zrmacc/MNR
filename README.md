@@ -69,7 +69,7 @@ Equivalently, with residual matrix $E$ (rows as subjects, columns as
 outcomes),
 
 $$
-\ell(\theta) = -\frac{n}{2} \log \det \Sigma - \frac{n}{2} \operatorname{tr}\bigl( \Sigma^{-1} \widehat{\Sigma}_E \bigr), \quad \widehat{\Sigma}_E = \frac{1}{n} E'E.
+\ell(\theta) = -\frac{n}{2} \log \det \Sigma - \frac{n}{2} \mathrm{tr}\bigl( \Sigma^{-1} \widehat{\Sigma}_E \bigr), \quad \widehat{\Sigma}_E = \frac{1}{n} E'E.
 $$
 
 For fixed $\Sigma$, the maximum over $\beta$ is achieved by generalized

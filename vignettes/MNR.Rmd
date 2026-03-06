@@ -65,7 +65,7 @@ $$
 where $\mu_i = (\mu_{i1},\ldots,\mu_{ik})'$ with $\mu_{ij} = x_{ij}'\beta_j$, and $n$ is the number of subjects. Equivalently, with residual matrix $E$ (rows as subjects, columns as outcomes),
 
 $$
-\ell(\theta) = -\frac{n}{2} \log \det \Sigma - \frac{n}{2} \operatorname{tr}\bigl( \Sigma^{-1} \widehat{\Sigma}_E \bigr), \quad \widehat{\Sigma}_E = \frac{1}{n} E'E.
+\ell(\theta) = -\frac{n}{2} \log \det \Sigma - \frac{n}{2} \mathrm{tr}\bigl( \Sigma^{-1} \widehat{\Sigma}_E \bigr), \quad \widehat{\Sigma}_E = \frac{1}{n} E'E.
 $$
 
 For fixed $\Sigma$, the maximum over $\beta$ is achieved by generalized least squares: each $\beta_j$ is updated by regressing the $j$th outcome on $X_j$, with a linear combination of the other outcomes' residuals as offset, using the precision matrix $\Sigma^{-1}$. For fixed $\beta$ (and hence fixed $E$), the likelihood is maximized at $\widehat{\Sigma} = \widehat{\Sigma}_E$. The package alternates between updating $\beta$ and $\Sigma$ until the increase in $\ell(\theta)$ falls below a tolerance. This is a block coordinate ascent algorithm that converges to the maximum likelihood estimate.
