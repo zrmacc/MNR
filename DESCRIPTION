@@ -1,24 +1,28 @@
 Package: MNR
 Title: Multivariate Normal Regression
-Version: 0.2.0
+Version: 0.0.3
 Authors@R: person("Zachary", "McCaw", email = "zmccaw@g.harvard.edu", role = c("aut", "cre"))
-Description: Performs estimation and inference for a regression model in which a multivariate normal 
-	response vector is observed for each subject. Separate regression are specified for each element of the response vector. The outcome covariance matrix is left unstructured. Score tests are provided for testing hypotheses on regression coefficients. 
-Depends: R (>= 3.4.0)
+Author: Zachary McCaw [aut, cre]
+Maintainer: Zachary McCaw <zmccaw@g.harvard.edu>
+Description: Performs estimation and inference for a regression model in which a multivariate normal
+    response vector is observed for each subject. Separate regressions are specified for each
+    element of the response vector. The outcome covariance matrix is left unstructured. Score
+    tests are provided for testing hypotheses on regression coefficients. 
+Depends:
+	R (>= 3.4.0),
+	Rcpp
 License: GPL-3
 Encoding: UTF-8
-LazyData: true
 LinkingTo:
 	Rcpp,
-	RcppEigen
+	RcppArmadillo
 Imports:
-	foreach,
 	methods,
 	mvnfast,
-	plyr, 
-	Rcpp,
 	stats
-RoxygenNote: 6.1.0
-Suggests: knitr,
-    rmarkdown
+RoxygenNote: 7.3.3
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat
 VignetteBuilder: knitr

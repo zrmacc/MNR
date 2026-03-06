@@ -2,14 +2,14 @@
 % Please edit documentation in R/RcppExports.R
 \name{MMP}
 \alias{MMP}
-\title{Matrix Matrix Product}
+\title{Matrix-matrix product.}
 \usage{
-MMP(A, B)
+MMP(a, b)
 }
 \arguments{
-\item{A}{Numeric matrix.}
+\item{a}{Numeric matrix (left factor).}
 
-\item{B}{Numeric matrix.}
+\item{b}{Numeric matrix (right factor).}
 }
 \value{
 Numeric matrix.

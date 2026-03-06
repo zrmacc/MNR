@@ -11,10 +11,10 @@
 
 \item{...}{Unused.}
 
-\item{outcome}{Select an outcome from among}
+\item{outcome}{Optional character; select an outcome from among the fitted outcomes.}
 }
 \value{
-A data.frame containing estimated coefficients
+A data.frame containing estimated coefficients.
 }
 \description{
 Returns the estimated regression coefficients from a fitted \code{mnr} model.

@@ -1,4 +1,25 @@
-.Rproj.user
+# System
+.DS_Store
+
+# R and IDE
 .Rhistory
 .RData
-inst/doc
+.Rproj.user
+*.Rproj
+
+# Cache directories (knitr, vignettes, etc.)
+**/*_cache/
+**/cache/
+
+# README build
+README_cache/
+README.html
+
+# Build artifacts
+*.o
+*.so
+*.dll
+.Rcheck/
+
+# Optional: omit from version control
+# inst/doc

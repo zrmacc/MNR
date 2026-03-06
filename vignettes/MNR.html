@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Zachary McCaw" />
+
+<meta name="date" content="2026-03-06" />
+
+<title>Multivariate Normal Regression</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Multivariate Normal Regression</h1>
+<h4 class="author">Zachary McCaw</h4>
+<h4 class="date">2026-03-06</h4>
+
+
+
+<div id="contents" class="section level1">
+<h1>Contents</h1>
+<ul>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#methods">Methods</a></li>
+<li><a href="#example-data">Example Data</a></li>
+<li><a href="#estimation">Estimation</a></li>
+<li><a href="#inference">Inference</a></li>
+</ul>
+</div>
+<div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>Suppose that a multivariate normal outcome vector is observed for
+each subject. This package considers the general case where separate
+regression models are specified for each element of the outcome vector,
+and the outcome covariance matrix is left unstructured. Utilities are
+provided for model estimation and for inference on the regression
+parameters.</p>
+</div>
+<div id="model" class="section level2">
+<h2>Model</h2>
+<p>Suppose an outcome vector <span class="math inline">\(y_{i}\in\mathbb{R}^{k}\)</span> is observed for
+each subject. Let <span class="math inline">\(y_{ij}\)</span> denote the
+<span class="math inline">\(j\)</span>th element of <span class="math inline">\(y_{i}\)</span>. A regression model for the
+subject-specific mean of the <span class="math inline">\(j\)</span>th
+element is given by:</p>
+<p><span class="math display">\[
+\mu_{ij} = x_{ij}&#39;\beta_{j}
+\]</span></p>
+<p>Conditional on covariates, the outcome follows a multivariate normal
+distribution with unstructured covariance:</p>
+<p><span class="math display">\[
+y_{i}\big|(x_{i1},\cdots,x_{ik}) \sim N \left(
+\begin{array}{c}
+x_{i1}&#39;\beta_{1} \\
+\vdots \\
+x_{ik}&#39;\beta_{k}
+\end{array}
+\right), \Sigma
+\]</span></p>
+<p>where <span class="math inline">\(\Sigma\)</span> is a <span class="math inline">\(k \times k\)</span> positive definite matrix. The
+full parameter is <span class="math inline">\(\theta =
+(\beta_1,\ldots,\beta_k,\Sigma)\)</span>.</p>
+</div>
+</div>
+<div id="methods" class="section level1">
+<h1>Methods</h1>
+<div id="model-estimation" class="section level2">
+<h2>Model estimation</h2>
+<p>The log-likelihood for the multivariate normal regression model (up
+to an additive constant) is</p>
+<p><span class="math display">\[
+\ell(\theta) = -\frac{n}{2} \log \det \Sigma - \frac{1}{2}
+\sum_{i=1}^{n} (y_i - \mu_i)&#39; \Sigma^{-1} (y_i - \mu_i),
+\]</span></p>
+<p>where <span class="math inline">\(\mu_i =
+(\mu_{i1},\ldots,\mu_{ik})&#39;\)</span> with <span class="math inline">\(\mu_{ij} = x_{ij}&#39;\beta_j\)</span>, and <span class="math inline">\(n\)</span> is the number of subjects.
+Equivalently, with residual matrix <span class="math inline">\(E\)</span> (rows as subjects, columns as
+outcomes),</p>
+<p><span class="math display">\[
+\ell(\theta) = -\frac{n}{2} \log \det \Sigma - \frac{n}{2}
+\operatorname{tr}\bigl( \Sigma^{-1} \widehat{\Sigma}_E \bigr), \quad
+\widehat{\Sigma}_E = \frac{1}{n} E&#39;E.
+\]</span></p>
+<p>For fixed <span class="math inline">\(\Sigma\)</span>, the maximum
+over <span class="math inline">\(\beta\)</span> is achieved by
+generalized least squares: each <span class="math inline">\(\beta_j\)</span> is updated by regressing the
+<span class="math inline">\(j\)</span>th outcome on <span class="math inline">\(X_j\)</span>, with a linear combination of the
+other outcomes’ residuals as offset, using the precision matrix <span class="math inline">\(\Sigma^{-1}\)</span>. For fixed <span class="math inline">\(\beta\)</span> (and hence fixed <span class="math inline">\(E\)</span>), the likelihood is maximized at <span class="math inline">\(\widehat{\Sigma} = \widehat{\Sigma}_E\)</span>.
+The package alternates between updating <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\Sigma\)</span> until the increase in <span class="math inline">\(\ell(\theta)\)</span> falls below a tolerance.
+This is a block coordinate ascent algorithm that converges to the
+maximum likelihood estimate.</p>
+</div>
+<div id="score-test" class="section level2">
+<h2>Score test</h2>
+<p>Consider testing a null hypothesis that restricts a subset of the
+regression coefficients for one outcome. Partition the design for that
+outcome as <span class="math inline">\(Z = (Z_a, Z_b)\)</span>, with
+<span class="math inline">\(Z_a\)</span> the columns fixed under the
+null, and write <span class="math inline">\(\beta = (\beta_a,
+\beta_b)&#39;\)</span> with <span class="math inline">\(\beta_a =
+\beta_{1,j}^{\dagger}\)</span> under <span class="math inline">\(H_0\)</span>. The score (gradient) for <span class="math inline">\(\beta_a\)</span> evaluated at the null fit is</p>
+<p><span class="math display">\[
+U_{\beta_a} = Z_a&#39; \, \widetilde{\Sigma}^{-1} \, e_{\cdot 1},
+\]</span></p>
+<p>where <span class="math inline">\(\widetilde{\Sigma}\)</span> is the
+residual covariance estimate under the null, <span class="math inline">\(e\)</span> is the <span class="math inline">\(n
+\times k\)</span> residual matrix, and <span class="math inline">\(e_{\cdot 1}\)</span> is its first column (target
+outcome). The efficient information for <span class="math inline">\(\beta_a\)</span> given nuisance parameters is the
+Schur complement</p>
+<p><span class="math display">\[
+J_{\beta_a \beta_a \mid \eta} = J_{\beta_a \beta_a} - J_{\beta_a \eta}
+\, J_{\eta \eta}^{-1} \, J_{\eta \beta_a},
+\]</span></p>
+<p>where <span class="math inline">\(J_{\beta_a \beta_a} =
+\widetilde{\Sigma}^{11} \, Z_a&#39; Z_a\)</span>, and the cross-blocks
+<span class="math inline">\(J_{\beta_a \eta}\)</span> involve <span class="math inline">\(Z_a\)</span>, the design matrices for all
+outcomes, and entries of <span class="math inline">\(\widetilde{\Sigma}^{-1}\)</span>. Here <span class="math inline">\(J\)</span> denotes the information matrix. The
+score statistic is</p>
+<p><span class="math display">\[
+T_S = U_{\beta_a}&#39; \, J_{\beta_a \beta_a \mid \eta}^{-1} \,
+U_{\beta_a}.
+\]</span></p>
+<p>Under <span class="math inline">\(H_0\)</span>, <span class="math inline">\(T_S\)</span> is asymptotically <span class="math inline">\(\chi^2_d\)</span>, where <span class="math inline">\(d\)</span> is the number of constraints (number of
+columns of <span class="math inline">\(Z_a\)</span>). The package
+computes <span class="math inline">\(T_S\)</span>, <span class="math inline">\(d\)</span>, and the corresponding <span class="math inline">\(p\)</span>-value.</p>
+</div>
+</div>
+<div id="example-data" class="section level1">
+<h1>Example Data</h1>
+<p>Below, data are simulated for <span class="math inline">\(n =
+10^3\)</span> subjects. The outcome is trivariate normal <span class="math inline">\(y_{i} \in \mathbb{R}^{3}\)</span>. The covariance
+structure is exchangeable with diagonal 1 and off-diagonal <span class="math inline">\(\rho = 0.5\)</span>. Separate regression models
+are specified for each component of <span class="math inline">\(y_{i}\)</span>: the mean of the first, second, and
+third components depends on a design matrix with an intercept and two,
+three, or four standard normal covariates, respectively.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(MNR)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">100</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>n_obs <span class="ot">&lt;-</span> <span class="fl">1e3</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>design_1 <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n_obs), <span class="at">nrow =</span> n_obs))</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="fu">colnames</span>(design_1) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;int&quot;</span>, <span class="fu">paste0</span>(<span class="st">&quot;x0&quot;</span>, <span class="fu">seq_len</span>(<span class="dv">2</span>)))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>design_2 <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">3</span> <span class="sc">*</span> n_obs), <span class="at">nrow =</span> n_obs))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">colnames</span>(design_2) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;int&quot;</span>, <span class="fu">paste0</span>(<span class="st">&quot;x1&quot;</span>, <span class="fu">seq_len</span>(<span class="dv">3</span>)))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>design_3 <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">4</span> <span class="sc">*</span> n_obs), <span class="at">nrow =</span> n_obs))</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="fu">colnames</span>(design_3) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;int&quot;</span>, <span class="fu">paste0</span>(<span class="st">&quot;x2&quot;</span>, <span class="fu">seq_len</span>(<span class="dv">4</span>)))</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>design_list <span class="ot">&lt;-</span> <span class="fu">list</span>(design_1, design_2, design_3)</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>beta_1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">0.1</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>beta_2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="dv">0</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>beta_3 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">0.1</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>beta_list <span class="ot">&lt;-</span> <span class="fu">list</span>(beta_1, beta_2, beta_3)</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="fl">0.5</span>, <span class="at">dim =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">3</span>)) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">diag</span>(<span class="dv">3</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>outcome_mat <span class="ot">&lt;-</span> <span class="fu">RMNR</span>(<span class="at">x =</span> design_list, <span class="at">b =</span> beta_list, <span class="at">s =</span> sigma)</span></code></pre></div>
+<div id="data-formatting" class="section level2">
+<h2>Data formatting</h2>
+<p>The outcome is supplied as a numeric matrix with observations in
+rows. Covariates are supplied as a <em>list</em> of numeric matrices,
+one per column of the outcome matrix.</p>
+</div>
+</div>
+<div id="estimation" class="section level1">
+<h1>Estimation</h1>
+<p>Parameters are estimated for the trivariate normal data above. The
+fitted object is of class <code>mnr</code>. The <code>show</code> method
+prints a table of estimated regression coefficients with standard
+errors, Wald confidence intervals, and <span class="math inline">\(p\)</span>-values. The fitted model contains:</p>
+<ul>
+<li>Regression coefficients: <code>coef(fit)</code> or
+<code>fit@coefficients</code></li>
+<li>Outcome covariance matrix: <code>vcov(fit, type = &quot;Outcome&quot;)</code>
+or <code>fit@covariance</code></li>
+<li>Information matrix for regression parameters:
+<code>vcov(fit, type = &quot;Information&quot;)</code> or
+<code>fit@information</code></li>
+<li>Residual matrix: <code>resid(fit)</code> or
+<code>fit@residuals</code></li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">FitMNR</span>(<span class="at">y =</span> outcome_mat, <span class="at">x =</span> design_list, <span class="at">eps =</span> <span class="fl">1e-8</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Show method for fitted model:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">show</span>(fit)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Comparison of estimated coefficients with the truth:</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>coeff_est <span class="ot">&lt;-</span> <span class="fu">coef</span>(fit)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  coeff_est[, <span class="fu">c</span>(<span class="st">&quot;outcome&quot;</span>, <span class="st">&quot;coeff&quot;</span>)],</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">est =</span> <span class="fu">round</span>(coeff_est<span class="sc">$</span>point, <span class="at">digits =</span> <span class="dv">3</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">truth =</span> <span class="fu">unlist</span>(beta_list)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="fu">print</span>(comparison)</span></code></pre></div>
+<pre><code>## 0 update(s) performed before tolerance limit.
+## 
+## Show method for fitted model:
+##    outcome coeff    point     se       l       u         p
+## 1       y1   int -1.00000 0.0313 -1.0600 -0.9420 5.08e-225
+## 2       y1   x01  0.14400 0.0248  0.0956  0.1930  6.28e-09
+## 3       y1   x02 -0.09480 0.0261 -0.1460 -0.0436  2.84e-04
+## 4       y2   int  0.99900 0.0308  0.9390  1.0600 1.78e-230
+## 5       y2   x11 -0.02920 0.0244 -0.0770  0.0186  2.31e-01
+## 6       y2   x12  0.12000 0.0266  0.0680  0.1720  6.28e-06
+## 7       y2   x13  0.01020 0.0263 -0.0413  0.0616  6.99e-01
+## 8       y3   int  0.00249 0.0303 -0.0569  0.0619  9.34e-01
+## 9       y3   x21  0.11400 0.0262  0.0622  0.1650  1.47e-05
+## 10      y3   x22 -0.11000 0.0258 -0.1600 -0.0590  2.19e-05
+## 11      y3   x23  0.07010 0.0261  0.0189  0.1210  7.27e-03
+## 12      y3   x24 -0.07860 0.0258 -0.1290 -0.0281  2.27e-03
+## 
+## Comparison of estimated coefficients with the truth:
+##    outcome coeff    est truth
+## 1       y1   int -1.003  -1.0
+## 2       y1   x01  0.144   0.1
+## 3       y1   x02 -0.095  -0.1
+## 4       y2   int  0.999   1.0
+## 5       y2   x11 -0.029  -0.1
+## 6       y2   x12  0.120   0.1
+## 7       y2   x13  0.010   0.0
+## 8       y3   int  0.002   0.0
+## 9       y3   x21  0.114   0.1
+## 10      y3   x22 -0.110  -0.1
+## 11      y3   x23  0.070   0.1
+## 12      y3   x24 -0.079  -0.1</code></pre>
+</div>
+<div id="inference" class="section level1">
+<h1>Inference</h1>
+<p>Hypotheses are tested on the fitted model. The outcome of interest is
+selected with <code>j</code>. The null hypothesis is specified by a
+logical vector <code>fixed_cols</code>: entries that are fixed under the
+null are <code>TRUE</code>, and those estimated under the null are
+<code>FALSE</code>. At least one entry must be <code>TRUE</code> (to
+define a test) and at least one must be <code>FALSE</code> (so the null
+model is estimable).</p>
+<ul>
+<li>First test: <span class="math inline">\(H_{0}: \beta_{13} =
+0\)</span> (false).</li>
+<li>Second test: <span class="math inline">\(H_{0}: \beta_{24} =
+0\)</span> (true).</li>
+<li>Third test: <span class="math inline">\(H_{0}: \beta_{32} = \cdots =
+\beta_{35} = 0\)</span> (false).</li>
+<li>Fourth test: <span class="math inline">\(H_{0}: \beta_{32} =
+\beta_{34} = 0.1\)</span> (true).</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Test b13 = 0 (false):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">ScoreMNR</span>(<span class="at">y =</span> outcome_mat, <span class="at">j =</span> <span class="dv">1</span>, <span class="at">x =</span> design_list, <span class="at">fixed_cols =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Test b24 = 0 (true):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">ScoreMNR</span>(<span class="at">y =</span> outcome_mat, <span class="at">j =</span> <span class="dv">2</span>, <span class="at">x =</span> design_list, <span class="at">fixed_cols =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Test b32 = ... = b35 = 0 (false):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="fu">ScoreMNR</span>(<span class="at">y =</span> outcome_mat, <span class="at">j =</span> <span class="dv">3</span>, <span class="at">x =</span> design_list, <span class="at">fixed_cols =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>))</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Test b32 = b34 = 0.1 (true):</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="fu">ScoreMNR</span>(<span class="at">y =</span> outcome_mat, <span class="at">j =</span> <span class="dv">3</span>, <span class="at">x =</span> design_list, <span class="at">b_null =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.1</span>), <span class="at">fixed_cols =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>))</span></code></pre></div>
+<pre><code>## Test b13 = 0 (false):
+##        Score           df            p 
+## 1.248526e+01 1.000000e+00 4.101755e-04 
+## 
+## Test b24 = 0 (true):
+##     Score        df         p 
+## 0.1903669 1.0000000 0.6626114 
+## 
+## Test b32 = ... = b35 = 0 (false):
+##        Score           df            p 
+## 5.099965e+01 4.000000e+00 2.232591e-10 
+## 
+## Test b32 = b34 = 0.1 (true):
+##     Score        df         p 
+## 1.7604061 2.0000000 0.4146987</code></pre>
+<div id="repeated-score-test" class="section level2">
+<h2>Repeated score test</h2>
+<p>To test association between one outcome and each column of a matrix
+(e.g. genotypes), use <code>RScoreMNR</code>. It fits the null model
+once and reuses it for each column, so <code>g</code> may contain
+missing values. The outcome and design matrices should not contain
+missing values.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>genotype <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, <span class="fu">rbinom</span>(<span class="at">n =</span> <span class="dv">1000</span>, <span class="at">size =</span> <span class="dv">2</span>, <span class="at">prob =</span> <span class="fl">0.25</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">storage.mode</span>(genotype) <span class="ot">&lt;-</span> <span class="st">&quot;numeric&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>genotype[<span class="fu">sort</span>(<span class="fu">sample</span>(<span class="fu">length</span>(genotype), <span class="at">size =</span> <span class="fl">0.01</span> <span class="sc">*</span> <span class="fu">length</span>(genotype)))] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>pvals <span class="ot">&lt;-</span> <span class="fu">RScoreMNR</span>(<span class="at">y =</span> outcome_mat, <span class="at">g =</span> genotype, <span class="at">x =</span> design_list, <span class="at">report =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="fu">mean</span>(pvals <span class="sc">&lt;=</span> <span class="fl">0.05</span>)</span></code></pre></div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

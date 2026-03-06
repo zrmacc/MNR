@@ -5,17 +5,17 @@
 \alias{mnr-class}
 \title{Multivariate Regression Model}
 \description{
-Defines the object class returned by\code{\link{fit.mnr}}.
+Defines the object class returned by \code{\link{FitMNR}}.
 }
 \section{Slots}{
 
 \describe{
-\item{\code{Coefficients}}{Regression coefficients.}
+\item{\code{coefficients}}{Regression coefficients.}
 
-\item{\code{Covariance}}{Outcome covariance matrix.}
+\item{\code{covariance}}{Outcome covariance matrix.}
 
-\item{\code{Information}}{Information for regression coefficients.}
+\item{\code{information}}{Information for regression coefficients.}
 
-\item{\code{Residuals}}{Outcome residuals.}
+\item{\code{residuals}}{Outcome residuals.}
 }}
 

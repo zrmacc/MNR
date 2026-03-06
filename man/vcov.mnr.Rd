@@ -4,7 +4,7 @@
 \alias{vcov.mnr}
 \title{Extract Covariance Matrix from Multivariate Regression Model}
 \usage{
-\method{vcov}{mnr}(object, ..., type = "Information", inv = F)
+\method{vcov}{mnr}(object, ..., type = "Information", inv = FALSE)
 }
 \arguments{
 \item{object}{A \code{mnr} object.}

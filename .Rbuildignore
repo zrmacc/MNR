@@ -1,2 +1,20 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^\.Rhistory$
+^\.DS_Store$
+^\.lintr$
+
+# Git and CI (exclude from package tarball)
+^\.github$
+^\.gitignore$
+
+# README build artifacts
+^README\.Rmd$
+^README\.cache$
+^README_cache$
+^README\.html$
+
+# Build artifacts (do not ship in source tarball)
+^src/.*\.o$
+^src/.*\.so$
+^.*\.Rcheck$
