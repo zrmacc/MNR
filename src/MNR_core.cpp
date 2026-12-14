@@ -48,7 +48,8 @@ static double UpdateTheta(
     ratio.shed_row(i);
     ratio /= prec(i, i);
     arma::vec wi = e.cols(other) * ratio;
-    b1[i] = b0[i] + xt_xi[i] * (x[i].t() * wi);
+    // Include the current outcome residual in the conditional GLS step.
+    b1[i] = b0[i] + xt_xi[i] * (x[i].t() * (e.col(i) + wi));
     e.col(i) = y.col(i) - x[i] * b1[i];
   }
   s = (e.t() * e) / static_cast<double>(n);
@@ -149,11 +150,8 @@ Rcpp::List FitMNRCpp(
   double d = 0.0;
   for (n_iter = 0; n_iter < maxit; n_iter++) {
     d = UpdateTheta(y, x, xt_x, xt_xi, b0, b1, e, s, prec, k, n);
-    if (d > 0) {
-      for (int i = 0; i < k; i++) {
-        b0[i] = b1[i];
-      }
-    }
+    // Keep the coefficients consistent with the returned residuals.
+    b0 = b1;
     if (d < eps) {
       break;
     }
@@ -170,7 +168,7 @@ Rcpp::List FitMNRCpp(
       Rcpp::Named("S") = s,
       Rcpp::Named("E") = e,
       Rcpp::Named("Ibb") = i_bb,
-      Rcpp::Named("n_iter") = n_iter);
+      Rcpp::Named("n_iter") = std::min(n_iter + 1, maxit));
 }
 
 //' Internal: run score test in C++.

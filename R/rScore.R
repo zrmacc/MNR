@@ -24,7 +24,7 @@
   }
   k <- ncol(y)
   perm <- c(j, (seq_len(k))[-j])
-  y_perm <- y[, perm]
+  y_perm <- y[, perm, drop = FALSE]
   x_perm <- x[perm]
   miss <- sum(is.na(y_perm)) + sum(unlist(lapply(x_perm, function(xi) {
     sum(is.na(xi))
@@ -84,7 +84,7 @@ RScoreMNR <- function(
   .InputCheckRScore(y = y, g = g, x = x, j = j)
   k <- ncol(y)
   perm <- c(j, (seq_len(k))[-j])
-  y <- y[, perm]
+  y <- y[, perm, drop = FALSE]
   x <- x[perm]
   rm(j)
 

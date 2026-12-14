@@ -79,7 +79,7 @@ FitMNR <- function(
 
   if (report) {
     if (n_iter < maxit) {
-      cat(paste0(n_iter - 1, " update(s) performed before tolerance limit.\n\n"))
+      cat(paste0(n_iter, " update(s) performed before tolerance limit.\n\n"))
     } else {
       cat(paste0(n_iter, " update(s) performed without reaching tolerance limit.\n\n"))
     }

@@ -22,7 +22,7 @@
   }
   k <- ncol(y)
   perm <- c(j, (seq_len(k))[-j])
-  y_perm <- y[, perm]
+  y_perm <- y[, perm, drop = FALSE]
   x_perm <- x[perm]
   z <- x_perm[[1]]
   p <- ncol(z)
