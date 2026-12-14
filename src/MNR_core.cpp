@@ -35,21 +35,10 @@ static double UpdateTheta(
     int n) {
   double q0 = -n * 0.5 * std::log(arma::det(s));
   for (int i = 0; i < k; i++) {
-    // Index set of all outcomes except i (for GLS working vector).
-    arma::uvec other(k - 1);
-    int idx = 0;
-    for (int j = 0; j < k; j++) {
-      if (j != i) {
-        other(idx++) = static_cast<arma::uword>(j);
-      }
-    }
-    // Working vector: residuals from other outcomes, weighted by precision ratio.
-    arma::vec ratio = prec.col(i);
-    ratio.shed_row(i);
-    ratio /= prec(i, i);
-    arma::vec wi = e.cols(other) * ratio;
-    // Include the current outcome residual in the conditional GLS step.
-    b1[i] = b0[i] + xt_xi[i] * (x[i].t() * (e.col(i) + wi));
+    // The diagonal precision ratio is one. Use the full residual
+    // matrix directly rather than materializing all other columns.
+    arma::vec step = e * (prec.col(i) / prec(i, i));
+    b1[i] = b0[i] + xt_xi[i] * (x[i].t() * step);
     e.col(i) = y.col(i) - x[i] * b1[i];
   }
   s = (e.t() * e) / static_cast<double>(n);
